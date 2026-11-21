@@ -49,6 +49,13 @@ jobs:
         if: steps.check_version.outputs.should_publish == 'true'
         run: pnpm install --frozen-lockfile
 
+      - name: Setup Go for stdio binaries
+        if: steps.check_version.outputs.should_publish == 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: native/go.mod
+          cache-dependency-path: native/go.sum
+
       - name: Build
         if: steps.check_version.outputs.should_publish == 'true'
         run: pnpm run build

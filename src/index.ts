@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { createServer } from "./server.js";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createLogger } from "./utils/logger.js";
 
 const logger = createLogger("MCP-Entry");
@@ -26,6 +26,21 @@ async function main() {
   }
 
   // Default: stdio mode
+  // Replace this process rather than leaving a Node parent resident between calls.
+  if (process.execve && process.argv[2] !== "--internal-worker") {
+    const native = fileURLToPath(
+      new URL(`./internal/stdio-${process.platform}-${process.arch}`, import.meta.url),
+    );
+    if (existsSync(native)) {
+      process.execve(
+        native,
+        [native, process.execPath, fileURLToPath(import.meta.url)],
+        process.env,
+      );
+    }
+  }
+  const { createServer } = await import("./server.js");
+  const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
   const server = createServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);

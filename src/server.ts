@@ -11,7 +11,7 @@ const logger = createLogger("MCP-Server");
 const JSON_SCHEMA_2020_12 = "https://json-schema.org/draft/2020-12/schema";
 const LARGE_TOOLSET_WARNING_THRESHOLD = 150;
 
-const TOOL_PRESETS = {
+export const TOOL_PRESETS = {
   all: null,
   minimal: "project,application",
   core: "project,server,application",

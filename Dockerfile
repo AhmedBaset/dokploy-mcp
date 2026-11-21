@@ -1,15 +1,20 @@
 # ----- Build Stage -----
+FROM golang:1.25-alpine AS go-toolchain
 FROM node:lts-alpine AS builder
 WORKDIR /app
+COPY --from=go-toolchain /usr/local/go /usr/local/go
+ENV PATH="/usr/local/go/bin:${PATH}"
 
 # Install pnpm
-RUN corepack enable && corepack prepare pnpm@10.33.0 --activate
+RUN npm install --global pnpm@10.33.0
 
 # Copy package and configuration
 COPY package.json pnpm-lock.yaml tsconfig.json .npmrc ./
 
 # Copy source code
 COPY src ./src
+COPY scripts ./scripts
+COPY native ./native
 
 # Install dependencies and build
 RUN pnpm install --frozen-lockfile && pnpm run build
@@ -19,7 +24,7 @@ FROM node:lts-alpine
 WORKDIR /app
 
 # Install pnpm
-RUN corepack enable && corepack prepare pnpm@10.33.0 --activate
+RUN npm install --global pnpm@10.33.0
 
 # Copy built artifacts
 COPY --from=builder /app/build ./build

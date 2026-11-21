@@ -8,6 +8,8 @@ With **508 tools** across **49 categories**, this server provides complete cover
 
 ## Getting Started
 
+In this fork, `dokploy-mcp` automatically [uses less memory between stdio calls](native/README.md) on supported platforms.
+
 ### Requirements
 
 - Node.js >= v18.0.0 (or Docker)
@@ -498,12 +500,12 @@ Built with **@modelcontextprotocol/sdk**, **TypeScript**, and **Zod** for type-s
 Clone the project and install dependencies:
 
 ```bash
-git clone https://github.com/Dokploy/mcp.git
+git clone https://github.com/AhmedBaset/dokploy-mcp.git mcp
 cd mcp
 pnpm install
 ```
 
-Build:
+Build this fork (Go 1.25+ is needed to build the native stdio implementation):
 
 ```bash
 pnpm build
@@ -521,8 +523,8 @@ pnpm generate:all
 {
   "mcpServers": {
     "dokploy-mcp": {
-      "command": "npx",
-      "args": ["tsx", "/path/to/mcp/src/index.ts"],
+      "command": "node",
+      "args": ["/path/to/mcp/build/index.js"],
       "env": {
         "DOKPLOY_URL": "https://your-dokploy-server.com",
         "DOKPLOY_API_KEY": "your-dokploy-api-token"
